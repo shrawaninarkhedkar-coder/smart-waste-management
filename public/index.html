@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Waste Management &amp; Bin Level Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">♻</div>
+      <div>
+        <h1>Smart Waste Management</h1>
+        <p class="subtitle">IoT Ultrasonic Bin Level Monitoring, Analytics &amp; Route Optimization</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <span id="stream-badge" class="badge badge-connecting">Connecting…</span>
+      <button id="btn-sim-step" class="btn btn-secondary" type="button">Step Telemetry</button>
+      <button id="btn-sim-toggle" class="btn btn-primary" type="button">Pause Simulator</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Row -->
+    <section class="kpi-grid" aria-label="Fleet summary">
+      <article class="kpi-card">
+        <span class="kpi-label">Active Bins</span>
+        <strong id="kpi-total" class="kpi-value">0</strong>
+        <span class="kpi-sub">ESP32 + HC-SR04 Nodes</span>
+      </article>
+      <article class="kpi-card kpi-critical">
+        <span class="kpi-label">Critical (&gt; 80%)</span>
+        <strong id="kpi-critical" class="kpi-value">0</strong>
+        <span class="kpi-sub" id="kpi-warning-sub">0 warning (50–80%)</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Fleet Avg Fill</span>
+        <strong id="kpi-avg" class="kpi-value">0%</strong>
+        <span class="kpi-sub">Ultrasonic calibrated</span>
+      </article>
+      <article class="kpi-card kpi-alert">
+        <span class="kpi-label">Open Alerts</span>
+        <strong id="kpi-alerts" class="kpi-value">0</strong>
+        <span class="kpi-sub">Threshold &gt; 80% capacity</span>
+      </article>
+    </section>
+
+    <!-- Map + Trend Analytics Row -->
+    <section class="analytics-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Campus / City Geolocation &amp; Pickup Route</h2>
+            <p class="panel-sub">Green &lt; 50% • Yellow 50–80% • Red &gt; 80% • Dashed line = optimized route</p>
+          </div>
+          <a id="maps-link" class="btn btn-small btn-secondary hidden" target="_blank" rel="noopener noreferrer">
+            Open in Google Maps
+          </a>
+        </div>
+        <div class="map-wrapper">
+          <svg id="campus-map" viewBox="0 0 640 320" role="img" aria-label="Campus smart bin map"></svg>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="trend-title">Fill Level Trend</h2>
+            <p class="panel-sub" id="trend-subtitle">Select a bin to inspect fill rate &amp; time-to-full estimate</p>
+          </div>
+          <span id="trend-ttf" class="pill">ETA: --</span>
+        </div>
+        <div class="chart-wrapper">
+          <svg id="trend-chart" viewBox="0 0 560 240" role="img" aria-label="Bin fill history chart"></svg>
+        </div>
+        <div class="calibration-bar" id="selected-metrics"></div>
+      </article>
+    </section>
+
+    <!-- Bin Fleet Grid -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Monitored Smart Bins</h2>
+          <p class="panel-sub">Click any card to inspect history, simulate ultrasonic fill, or dispatch pickup</p>
+        </div>
+      </div>
+      <div id="bins-grid" class="bins-grid"></div>
+    </section>
+
+    <!-- Bottom Row: Alerts, Route Stops, and HTTP Telemetry Tester -->
+    <section class="bottom-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Active Alerts &amp; Notifications</h2>
+          <span class="panel-sub">Auto-triggered at &gt; 80% fill</span>
+        </div>
+        <ul id="alerts-list" class="list-stack"></ul>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Optimized Collection Route</h2>
+          <span id="route-distance" class="pill">0.00 km</span>
+        </div>
+        <ol id="route-list" class="list-stack route-list"></ol>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <h2>HTTP / Ultrasonic Test Injector</h2>
+          <span class="panel-sub">POST /api/telemetry</span>
+        </div>
+        <form id="telemetry-form" class="telemetry-form">
+          <label>
+            Bin ID
+            <input type="text" name="binId" value="node1" required />
+          </label>
+          <label>
+            Ultrasonic Distance (cm, max 30)
+            <input type="number" name="distanceCm" min="0" max="30" step="0.5" value="4.5" required />
+          </label>
+          <div class="form-row">
+            <label>
+              Temp (°C)
+              <input type="number" name="temp" step="0.1" value="29.5" />
+            </label>
+            <label>
+              Humidity (%)
+              <input type="number" name="hum" step="0.1" value="64.0" />
+            </label>
+            <label>
+              MQ-135 Gas
+              <input type="number" name="gas" step="1" value="240" />
+            </label>
+          </div>
+          <button class="btn btn-primary" type="submit">Send Sensor Reading</button>
+          <p id="form-feedback" class="form-feedback" aria-live="polite"></p>
+        </form>
+      </article>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

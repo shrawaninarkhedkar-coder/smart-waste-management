@@ -1,0 +1,19 @@
+{
+  "name": "smart-waste-management",
+  "version": "1.0.0",
+  "description": "Smart Waste Management & Bin Level Detection System (ESP32 Firmware, Node-RED Flow, Local MQTT/HTTP Server & Multi-Bin Dashboard)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "iot",
+    "esp32",
+    "smart-waste",
+    "mqtt",
+    "ultrasonic",
+    "node-red"
+  ],
+  "license": "MIT"
+}
